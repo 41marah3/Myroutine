@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جدولي الأسبوعي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #fdf2f6;
+      --bg-bottom: #f8e6ee;
+      --surface: rgba(255, 255, 255, 0.84);
+      --surface-strong: #ffffff;
+      --border: rgba(181, 83, 122, 0.22);
+      --text: #7a294d;
+      --muted: #a14b72;
+      --accent: #b84a79;
+      --accent-soft: rgba(184, 74, 121, 0.12);
+      --shadow: 0 12px 30px rgba(138, 49, 89, 0.08);
+      --star-opacity: 0;
+    }
+
+    html[data-theme="night"] {
+      --bg-top: #170d1d;
+      --bg-bottom: #2c1328;
+      --surface: rgba(45, 20, 44, 0.72);
+      --surface-strong: rgba(58, 25, 55, 0.92);
+      --border: rgba(244, 182, 212, 0.22);
+      --text: #f9d8e8;
+      --muted: #df9fbe;
+      --accent: #f39bc4;
+      --accent-soft: rgba(243, 155, 196, 0.16);
+      --shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+      --star-opacity: 0.95;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      font-family: "Thmanyah Serif Display", "Amiri", "IBM Plex Sans Arabic", serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    }
+
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--star-opacity);
+      transition: opacity 0.4s ease;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, #fff 90%, transparent),
+        radial-gradient(2px 2px at 28% 42%, #ffd6ea 90%, transparent),
+        radial-gradient(1.2px 1.2px at 45% 14%, #fff 90%, transparent),
+        radial-gradient(2.2px 2.2px at 67% 27%, #ffe8f3 90%, transparent),
+        radial-gradient(1.5px 1.5px at 82% 16%, #fff 90%, transparent),
+        radial-gradient(1.8px 1.8px at 90% 54%, #ffd6ea 90%, transparent),
+        radial-gradient(1.2px 1.2px at 20% 76%, #fff 90%, transparent),
+        radial-gradient(2px 2px at 56% 81%, #ffe8f3 90%, transparent),
+        radial-gradient(1.4px 1.4px at 78% 88%, #fff 90%, transparent);
+    }
+
+    .app {
+      position: relative;
+      z-index: 10;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn-link {
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    button:hover, .btn-link:hover {
+      transform: translateY(-1px);
+      background: var(--surface-strong);
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 24px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      backdrop-filter: blur(10px);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .quote {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 3.4vw, 1.95rem);
+      line-height: 1.5;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .day-card {
+      width: 100%;
+      text-align: right;
+      border-radius: 18px;
+      padding: 13px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .day-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .day-emoji {
+      font-size: 1.15rem;
+    }
+
+    .day-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .day-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .day-view {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .day-view.active {
+      display: block;
+    }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .task-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input[type="text"], input[type="url"] {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-title {
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .task-title.done {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 10px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-layer" aria-hidden="true"></div>
+
+  <main class="app">
+    <div class="topbar">
+      <div class="brand">جدولي الأسبوعي</div>
+      <div class="actions">
+        <button type="button" id="themeBtn" title="تبديل الوضع">🌙 تلقائي</button>
+        <button type="button" id="exportBtn">⬇ حفظ نسخة</button>
+        <button type="button" id="importBtn">⬆ استعادة</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+    </div>
+
+    <section id="homeView">
+      <div class="hero">
+        <span class="badge">مهام الأسبوع</span>
+        <h1 class="quote">«السعادة، كل السعادة في الأشياء المألوفة، في الهدوء اليومي والروتين المتكرر.»</h1>
+        <p class="subtitle">اضغطي على أي يوم لعرض مهامكِ وإضافة الروابط الخاصة بكِ.</p>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </section>
+
+    <section id="dayView" class="day-view" aria-live="polite">
+      <div class="day-header">
+        <h2 id="dayTitle" style="margin:0; font-size:1.35rem;"></h2>
+        <button type="button" id="backBtn">← كل الأيام</button>
+      </div>
+
+      <form class="task-form" id="taskForm">
+        <input type="text" id="taskTitleInput" placeholder="اكتبي المهمة..." required />
+        <input type="url" id="taskUrlInput" placeholder="رابط اختياري (https://...)" />
+        <button type="submit">إضافة</button>
+      </form>
+
+      <div class="task-list" id="taskList"></div>
+    </section>
+  </main>
+
+  <script>
+    const DAYS = [
+      { id: "sat", name: "السبت", emoji: "☀️" },
+      { id: "sun", name: "الأحد", emoji: "☀️" },
+      { id: "mon", name: "الاثنين", emoji: "☀️" },
+      { id: "tue", name: "الثلاثاء", emoji: "☀️" },
+      { id: "wed", name: "الأربعاء", emoji: "☀️" },
+      { id: "thu", name: "الخميس", emoji: "☀️" },
+      { id: "fri", name: "الجمعة", emoji: "🌷" }
+    ];
+
+    const STORAGE_KEY = "marah_weekly_routine_v1";
+    const THEME_KEY = "marah_weekly_theme_mode";
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const initial = {};
+      DAYS.forEach(d => { initial[d.id] = []; });
+      return initial;
+    }
+
+    let data = loadData();
+    let activeDayId = null;
+    let themeMode = localStorage.getItem(THEME_KEY) || "auto";
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function computeAutoTheme() {
+      const hour = new Date().getHours();
+      return (hour >= 6 && hour < 18) ? "day" : "night";
+    }
+
+    function applyTheme() {
+      const effective = themeMode === "auto" ? computeAutoTheme() : themeMode;
+      document.documentElement.setAttribute("data-theme", effective);
+      const labels = {
+        auto: "🌙 تلقائي",
+        day: "☀️ نهاري",
+        night: "✨ ليلي"
+      };
+      document.getElementById("themeBtn").textContent = labels[themeMode];
+    }
+
+    function renderDays() {
+      const grid = document.getElementById("daysGrid");
+      grid.innerHTML = "";
+      DAYS.forEach(day => {
+        const tasks = data[day.id] || [];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-card";
+        btn.innerHTML = `
+          <span class="day-main">
+            <span class="day-emoji">${day.emoji}</span>
+            <span class="day-name">${day.name}</span>
+          </span>
+          <span class="day-meta">${tasks.length} ${tasks.length === 1 ? "مهمة" : "مهام"}</span>
+        `;
+        btn.addEventListener("click", () => openDay(day.id));
+        grid.appendChild(btn);
+      });
+    }
+
+    function openDay(dayId) {
+      activeDayId = dayId;
+      const day = DAYS.find(d => d.id === dayId);
+      document.getElementById("homeView").style.display = "none";
+      const view = document.getElementById("dayView");
+      view.classList.add("active");
+      document.getElementById("dayTitle").textContent = `${day.emoji} ${day.name}`;
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById("taskList");
+      const tasks = data[activeDayId] || [];
+      list.innerHTML = "";
+
+      if (!tasks.length) {
+        list.innerHTML = `<p class="empty">لا توجد مهام في هذا اليوم بعد. أضيفي أول مهمة بالأعلى.</p>`;
+        return;
+      }
+
+      tasks.forEach((task, idx) => {
+        const item = document.createElement("div");
+        item.className = "task-item";
+
+        const left = document.createElement("div");
+        left.className = "task-left";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!task.done;
+        cb.addEventListener("change", () => {
+          task.done = cb.checked;
+          saveData();
+          renderTasks();
+        });
+
+        const title = document.createElement("span");
+        title.className = "task-title" + (task.done ? " done" : "");
+        title.textContent = task.title;
+
+        left.append(cb, title);
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        if (task.url) {
+          const link = document.createElement("a");
+          link.className = "btn-link";
+          link.href = task.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "فتح الرابط";
+          actions.appendChild(link);
+        }
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "حذف";
+        del.addEventListener("click", () => {
+          data[activeDayId].splice(idx, 1);
+          saveData();
+          renderTasks();
+          renderDays();
+        });
+
+        actions.appendChild(del);
+        item.append(left, actions);
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      activeDayId = null;
+      document.getElementById("dayView").classList.remove("active");
+      document.getElementById("homeView").style.display = "block";
+      renderDays();
+    });
+
+    document.getElementById("taskForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!activeDayId) return;
+      const titleInput = document.getElementById("taskTitleInput");
+      const urlInput = document.getElementById("taskUrlInput");
+      const title = titleInput.value.trim();
+      const url = urlInput.value.trim();
+      if (!title) return;
+
+      if (!data[activeDayId]) data[activeDayId] = [];
+      data[activeDayId].push({ title, url, done: false });
+      saveData();
+
+      titleInput.value = "";
+      urlInput.value = "";
+      renderTasks();
+      renderDays();
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const order = ["auto", "day", "night"];
+      themeMode = order[(order.indexOf(themeMode) + 1) % order.length];
+      localStorage.setItem(THEME_KEY, themeMode);
+      applyTheme();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "weekly-routine-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const importFile = document.getElementById("importFile");
+    document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed && typeof parsed === "object") {
+          DAYS.forEach(d => {
+            if (!Array.isArray(parsed[d.id])) parsed[d.id] = [];
+          });
+          data = parsed;
+          saveData();
+          renderDays();
+          if (activeDayId) renderTasks();
+        }
+      } catch (err) {}
+      importFile.value = "";
+    });
+
+    applyTheme();
+    renderDays();
+    setInterval(applyTheme, 60000);
+  </script>
+</body>
+</html>
